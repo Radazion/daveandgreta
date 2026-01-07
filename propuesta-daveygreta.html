@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dave & Greta — Propuesta de Continuidad y Escalamiento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-gold: #d4af37;
+            --accent-gold-bright: #ffd700;
+            --accent-red: #ff4444;
+            --accent-green: #4ade80;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Grain texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: overlay;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.5; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+        }
+
+        .subtitle {
+            font-size: 0.875rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            font-weight: 500;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.2s;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.4s;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.6s;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.8s;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 1s;
+        }
+
+        .scroll-indicator::after {
+            content: '↓';
+            display: block;
+            text-align: center;
+            margin-top: 0.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            opacity: 0.1;
+            line-height: 1;
+            margin-bottom: -2rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin: 2rem 0 1rem;
+        }
+
+        p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .highlight {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+        }
+
+        /* List Styles */
+        ul {
+            list-style: none;
+            margin: 2rem 0;
+        }
+
+        li {
+            padding: 1rem 0 1rem 2rem;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        /* Pillar Cards */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .pillar-card {
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            padding: 2.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-bright));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .pillar-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .pillar-card:hover {
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .pillar-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .pillar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .pillar-objective {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .pillar-details {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Comparison Table */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .comparison-column {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 2px solid transparent;
+        }
+
+        .comparison-column.before {
+            border-color: rgba(255, 68, 68, 0.3);
+        }
+
+        .comparison-column.after {
+            border-color: rgba(74, 222, 128, 0.3);
+        }
+
+        .comparison-title {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .comparison-column.before .comparison-title {
+            color: var(--accent-red);
+        }
+
+        .comparison-column.after .comparison-title {
+            color: var(--accent-green);
+        }
+
+        .comparison-item {
+            padding: 1rem 0;
+            font-size: 1rem;
+            line-height: 1.6;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Pricing Section */
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .price-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-gold);
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .price-card:hover::before {
+            opacity: 1;
+        }
+
+        .phase-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .period {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Investment Summary */
+        .investment-summary {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+            border: 2px solid var(--accent-gold);
+            padding: 3rem;
+            border-radius: 12px;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .total-amount {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .total-period {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .average {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+        }
+
+        .average strong {
+            color: var(--accent-gold);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+            border: 2px solid var(--accent-gold);
+            padding: 4rem 3rem;
+            border-radius: 12px;
+            text-align: center;
+            margin: 4rem 0;
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-text {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-bright));
+            color: var(--bg-primary);
+            font-size: 1.125rem;
+            font-weight: 600;
+            padding: 1.25rem 3rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Quote Block */
+        .quote-block {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-gold);
+            padding: 2rem 3rem;
+            margin: 3rem 0;
+            font-style: italic;
+        }
+
+        .quote-text {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 6rem;
+        }
+
+        .footer-signature {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-role {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-email {
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .footer-email:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-meta {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .section-number {
+                font-size: 3rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .total-amount {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="subtitle">Partner de Crecimiento y Expansión</div>
+            <h1>Propuesta de Continuidad<br>y Escalamiento</h1>
+            <p class="hero-description">Dave & Greta — Enero a Junio 2026</p>
+            <div class="hero-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Para</div>
+                    <div class="meta-value">Herbert Braun Valle</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">De</div>
+                    <div class="meta-value">Baltasar Acosta — Balyer Agency</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Fecha</div>
+                    <div class="meta-value">Enero 7, 2026</div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">Scroll para explorar</div>
+    </section>
+
+    <!-- Section 1: Contexto Real -->
+    <section id="contexto">
+        <div class="section-number">01</div>
+        <h2>Contexto real (sin humo)</h2>
+        <p>En los últimos 4 meses se validó algo clave:</p>
+        <p class="highlight" style="font-size: 1.5rem; font-weight: 600;">El sistema de adquisición funciona y escala</p>
+        
+        <ul>
+            <li>El cuello de botella no es demanda, es capacidad + estructura</li>
+            <li>Al habilitar más capacidad (segunda clínica), la facturación respondió de inmediato</li>
+            <li>El modelo es replicable por sucursal</li>
+        </ul>
+
+        <p style="margin-top: 2rem;">Dave & Greta pasó de un negocio local con marketing intuitivo a un sistema probado de generación de demanda predecible, con capacidad real de expansión territorial.</p>
+
+        <p class="highlight" style="font-size: 1.25rem; text-align: center; margin-top: 2rem;">Este punto es un antes y un después.</p>
+
+        <h3>Los números que lo prueban:</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">$184,705</div>
+                <div class="stat-label">Facturación acumulada</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">$20,692</div>
+                <div class="stat-label">Inversión publicitaria</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">8.9x</div>
+                <div class="stat-label">ROAS promedio</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: El Desafío -->
+    <section id="desafio">
+        <div class="section-number">02</div>
+        <h2>El verdadero desafío 2026</h2>
+        <p>El objetivo ya no es "conseguir más mensajes".</p>
+        <p class="highlight" style="font-size: 1.5rem; font-weight: 600;">El objetivo ahora es:</p>
+        
+        <ul>
+            <li>Sostener la demanda sin perder eficiencia</li>
+            <li>Escalar sucursales sin romper el sistema</li>
+            <li>Reducir riesgos operativos (WhatsApp, dependencia de un canal)</li>
+            <li>Medir el negocio completo, no solo los anuncios</li>
+            <li>Entrenar a Meta para que optimice a citas reales, no a conversaciones</li>
+        </ul>
+
+        <div class="quote-block">
+            <div class="quote-text">Esto requiere pasar de "campañas que funcionan" a infraestructura de crecimiento.</div>
+        </div>
+    </section>
+
+    <!-- Section 3: Rol Propuesto -->
+    <section id="rol">
+        <div class="section-number">03</div>
+        <h2>Rol propuesto: Partner de Crecimiento</h2>
+        <p>Durante el próximo semestre, nuestro rol no es solo operar anuncios.</p>
+        <p class="highlight" style="font-size: 1.25rem; font-weight: 600;">Nuestro rol es ser el socio estratégico responsable del sistema de adquisición y expansión, incluyendo:</p>
+        
+        <ul>
+            <li>Generación de demanda</li>
+            <li>Apertura de nuevas sucursales con agenda cargada</li>
+            <li>Blindaje de canales críticos</li>
+            <li>Medición end-to-end</li>
+            <li>Optimización algorítmica avanzada</li>
+        </ul>
+    </section>
+
+    <!-- Section 4: Los 3 Pilares -->
+    <section id="pilares">
+        <div class="section-number">04</div>
+        <h2>Los 3 pilares del semestre</h2>
+        
+        <div class="pillars">
+            <div class="pillar-card">
+                <div class="pillar-number">PILAR 1</div>
+                <div class="pillar-title">Sostener y optimizar lo que ya imprime dinero</div>
+                <div class="pillar-objective">👉 Objetivo: mantener ROAS saludable mientras el negocio crece</div>
+                <div class="pillar-details">
+                    <ul style="margin: 0;">
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Gestión integral de Meta Ads por sucursal</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Iteración continua de creatividades</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Control de frecuencia y saturación</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Optimización por zona y capacidad</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pillar-card">
+                <div class="pillar-number">PILAR 2</div>
+                <div class="pillar-title">Escalamiento de sucursales (Villanueva y futuras)</div>
+                <div class="pillar-objective">👉 Objetivo: abrir sucursales con demanda ya instalada</div>
+                <div class="pillar-details">
+                    <ul style="margin: 0;">
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Pre-lanzamiento (agenda anticipada)</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Día 1 con citas llenas</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Segmentación territorial dedicada</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Playbook replicable</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pillar-card">
+                <div class="pillar-number">PILAR 3</div>
+                <div class="pillar-title">Blindaje + Medición + Optimización avanzada</div>
+                <div class="pillar-objective">👉 Objetivo: optimizar a ingresos reales, no mensajes</div>
+                <div class="pillar-details">
+                    <p style="margin-bottom: 0.5rem; color: var(--accent-gold); font-weight: 600; font-size: 0.875rem;">El salto real de nivel</p>
+                    <ul style="margin: 0;">
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Arquitectura multi-canal (WhatsApp, Instagram, Messenger)</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Tracking completo del funnel</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Eventos de alto valor en Meta</li>
+                        <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Data propia como ventaja competitiva</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Qué Cambia -->
+    <section id="cambios">
+        <div class="section-number">05</div>
+        <h2>Qué cambia respecto al período anterior</h2>
+        
+        <div class="comparison">
+            <div class="comparison-column before">
+                <div class="comparison-title">Antes</div>
+                <div class="comparison-item">Meta optimizaba a "personas que escriben"</div>
+                <div class="comparison-item">El negocio crecía, pero a ciegas en algunas métricas</div>
+                <div class="comparison-item">WhatsApp era un punto único de falla</div>
+            </div>
+            <div class="comparison-column after">
+                <div class="comparison-title">Ahora</div>
+                <div class="comparison-item">Meta aprende quién agenda y quién compra</div>
+                <div class="comparison-item">El negocio se puede leer, ajustar y escalar con datos</div>
+                <div class="comparison-item">La adquisición deja de depender de un solo canal</div>
+            </div>
+        </div>
+
+        <div class="quote-block" style="text-align: center;">
+            <div class="quote-text" style="font-size: 2rem;">Esto no es "más trabajo".</div>
+            <div class="quote-text" style="font-size: 2rem;">Es otro nivel de sistema.</div>
+        </div>
+    </section>
+
+    <!-- Section 6: Inversión -->
+    <section id="inversion">
+        <div class="section-number">06</div>
+        <h2>Estructura de inversión</h2>
+        
+        <div class="pricing-cards">
+            <div class="price-card">
+                <div class="phase-label">Fase 1 — Implementación</div>
+                <div class="price">$1,800<span>/mes</span></div>
+                <div class="period">Mes 1 y 2</div>
+                <ul style="text-align: left; margin: 0;">
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Setup de arquitectura de blindaje</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Estructura de medición</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Ajustes de calendarios y flujos</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Lanzamiento de Villanueva</li>
+                </ul>
+            </div>
+
+            <div class="price-card">
+                <div class="phase-label">Fase 2 — Operación</div>
+                <div class="price">$2,200<span>/mes</span></div>
+                <div class="period">Mes 3 a 6</div>
+                <ul style="text-align: left; margin: 0;">
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Operación completa del sistema</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Optimización continua</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Escalado territorial</li>
+                    <li style="border: none; padding: 0.5rem 0 0.5rem 1.5rem; font-size: 0.875rem;">Reporting estratégico mensual</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="investment-summary">
+            <div class="total-label">Inversión Total 6 Meses</div>
+            <div class="total-amount">$12,400</div>
+            <div class="total-period">Enero - Junio 2026</div>
+            <div class="average">Promedio mensual: <strong>$2,067</strong></div>
+        </div>
+
+        <h3>Modelo de sucursales adicionales</h3>
+        <p><strong class="highlight">Incluye hasta 3 sucursales activas</strong> dentro del período</p>
+        <p>A partir de la 4ta sucursal:</p>
+        <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; text-align: center; margin: 2rem 0; border: 2px solid var(--accent-gold);">
+            <div style="font-size: 2rem; font-weight: 900; color: var(--accent-gold); margin-bottom: 0.5rem;">+$250/mes</div>
+            <div style="font-size: 1rem; color: var(--text-secondary);">por sucursal adicional</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 1rem; font-style: italic;">(gestión + ads + medición + reporting)</div>
+        </div>
+        <p style="text-align: center; font-style: italic;">Esto asegura un crecimiento ordenado, sostenible y previsible para ambas partes.</p>
+    </section>
+
+    <!-- Section 7: Justificación -->
+    <section id="justificacion">
+        <div class="section-number">07</div>
+        <h2>Por qué este modelo es justo (y una ganga)</h2>
+        
+        <ul>
+            <li>El negocio pasó a facturar decenas de miles mensuales</li>
+            <li>Cada nueva sucursal tiene potencial de pagar este fee por sí sola</li>
+            <li>El sistema construido no es genérico ni transferible</li>
+            <li>La data acumulada genera una ventaja que crece con el tiempo</li>
+        </ul>
+
+        <div class="quote-block" style="text-align: center; margin-top: 3rem;">
+            <div class="quote-text" style="font-size: 1.75rem;">Este fee no paga anuncios.</div>
+            <div class="quote-text" style="font-size: 1.75rem;">Paga estructura, criterio, continuidad y expansión segura.</div>
+        </div>
+    </section>
+
+    <!-- Section 8: Decisión -->
+    <section id="decision">
+        <div class="section-number">08</div>
+        <h2>Decisión</h2>
+        
+        <p style="font-size: 1.25rem;">Este es el siguiente paso natural del partnership.</p>
+        
+        <p class="highlight" style="font-size: 1.25rem; font-weight: 600; margin-top: 2rem;">Si avanzamos:</p>
+        <ul>
+            <li>Arrancamos implementación inmediata</li>
+            <li>Se define cronograma de Villanueva</li>
+            <li>Se activa la nueva arquitectura desde enero</li>
+        </ul>
+
+        <div class="quote-block" style="text-align: center; margin-top: 3rem;">
+            <div class="quote-text" style="font-size: 1.5rem;">La pregunta no es si el sistema funciona.</div>
+            <div class="quote-text" style="font-size: 1.5rem; margin-bottom: 1.5rem;">Eso ya está probado.</div>
+            <div class="quote-text" style="font-size: 1.75rem; color: var(--accent-gold);">La pregunta es cuán rápido y cuán seguro queremos escalar.</div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section>
+        <div class="cta-section">
+            <h2 class="cta-title">Próximos pasos</h2>
+            <p class="cta-text">Para avanzar con la implementación inmediata</p>
+            <div style="text-align: left; max-width: 600px; margin: 2rem auto;">
+                <ol style="list-style-position: inside; color: var(--text-secondary); font-size: 1.125rem; line-height: 2;">
+                    <li>Confirmación de arranque (esta semana)</li>
+                    <li>Definir fecha de apertura de Villanueva</li>
+                    <li>Primera reunión de implementación (semana del 13 de enero)</li>
+                    <li>Activación de sistemas (inmediato)</li>
+                </ol>
+            </div>
+            <a href="https://wa.me/5492235551234" class="cta-button">Confirmá por WhatsApp →</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-signature">Baltasar Acosta</div>
+        <div class="footer-role">Founder & CEO — Balyer Agency</div>
+        <a href="mailto:info@balyer.agency" class="footer-email">info@balyer.agency</a>
+    </footer>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
